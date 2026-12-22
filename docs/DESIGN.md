@@ -1,68 +1,81 @@
 # Cadence — Visual Design System
 
 ## 1. Aesthetic Direction
-Precision instrument, not productivity brochure. Dense where useful, calm everywhere else.
+Matte hardware precision (Linear / Raycast sensibility), not generic neon AI slop. Dense where useful, calm everywhere else.
 - Original multi-view workspace — **NOT** an Excel/spreadsheet grid and **NOT** bottom Jan–Dec tabs.
-- Hairline `1px` borders define structure instead of shadows or layered cards.
-- **Hard bans**: Zero emojis, zero gradients, zero glassmorphism (`backdrop-blur`), zero drop shadows (`box-shadow: none`), zero motivational quotes/confetti/badges/fluff copy.
+- **Allowed physical depth**: subtle layered soft shadows, `1px` top inner specular highlight (`inset`), and a very faint canvas micro-noise grain overlay so flat dark feels like anodized aluminum rather than a blank LCD void.
+- **Allowed scoped translucent blur**: `backdrop-blur-md` + translucent surface **ONLY** on the sticky top header bar, mobile bottom tab bar, and modal backdrop (`backdrop-blur-[6px]`).
+- **Allowed motion**: Framer Motion physics (snappy springs, `layoutId` sliding indicators, `AnimatePresence` page/modal transitions, subtle press `scale`) wrapped in `<MotionConfig reducedMotion="user">`.
+- **Allowed local glow**: subtle, restrained glow **ONLY** on active `Full` completion tiles, active online API health dot, and primary focus rings.
+- **Hard bans**: Zero big neon blobs, zero rainbow/purple gradients, zero floating glowing shapes, zero bounce/pulse spam, zero emojis, zero motivational quotes/confetti/badges/fluff copy.
 
 ## 2. Color Tokens (CSS Custom Properties)
+
+Interactive colored components use a `data-perch` semantic attribute with one
+of `focus | success | warning | freeze | alert | recall`. The upcoming
+`AmbientCompanion` butterfly will use this attribute to express its current
+habit-psychology state; color is semantic rather than decorative.
 
 ### Dark Theme (Default)
 | Token | Value | Usage |
 | :--- | :--- | :--- |
-| `--bg-canvas` | `#080808` | App background, viewport canvas |
-| `--bg-surface` | `#101010` | Cards, panels, nav rail, inputs |
-| `--bg-elevated` | `#161616` | Hover rows, active drawer surface |
-| `--border` | `#1F1F1F` | All hairline `1px` dividers and card outlines |
-| `--border-strong` | `#2E2E2E` | Focused input borders, active cell outlines |
-| `--text-primary` | `#F2F2F2` | Primary labels, headings, values |
-| `--text-muted` | `#8A8A8A` | Secondary copy, axis labels, column headers |
-| `--text-subtle` | `#555555` | Unlogged/disabled indicators |
-| `--accent` | `#d9ff36` | **Used sparingly**: active nav mark, primary CTA fill (`#080808` text), `done` tick, heatmap level 4 |
-| `--accent-muted` | `rgba(217, 255, 54, 0.16)` | Flat active highlight wash (no gradient) |
-| `--status-frozen` | `#7BA6C9` | Frozen day cell/tag (neutral cool steel) |
-| `--status-missed` | `#D96B6B` | Explicit missed marker, `missedYesterday` warning, inline error text |
+| `--bg-canvas` | `#0F141A` | App background, viewport canvas |
+| `--bg-rail` | `#121820` | Navigation rail |
+| `--bg-surface` | `#161D26` | Cards, panels, inputs |
+| `--bg-hover` | `#1D2632` | Hover rows and active drawer surface |
+| `--border` | `#25303D` | Hairline dividers and card outlines |
+| `--border-strong` | `#364557` | Focused input borders and active outlines |
+| `--text-primary` | `#EDF1F5` | Primary labels, headings, values |
+| `--text-secondary` | `#9AA8B8` | Secondary copy, axis labels, column headers |
+| `--text-muted` | `#667588` | Unlogged/disabled indicators |
+| `--color-focus` | `#5B9BF0` | Attention, active navigation, focus rings |
+| `--color-success` | `#38C18B` | Completed actions and positive progress |
+| `--color-warning` | `#EAB354` | Caution and approaching limits |
+| `--color-freeze` | `#8499B3` | Frozen day cell/tag |
+| `--color-alert` | `#E57A6D` | Missed actions and errors |
+| `--color-recall` | `#A78BFA` | Active recall state |
+| `--surface-highlight` | `rgba(255,255,255,0.055)` | Subtle top specular highlight |
+| `--shadow-panel` | `0 1px 0 0 rgba(255,255,255,0.04) inset, 0 10px 28px -14px rgba(0,0,0,0.65)` | Panel depth |
 
-Heatmap Intensity Buckets (Dark):
-- `0`: `#141414` (border `#1F1F1F`)
-- `1`: `#2A3310`
-- `2`: `#4F6116`
-- `3`: `#8DA822`
-- `4`: `#d9ff36`
+Semantic color glows are restrained: focus `rgba(91,155,240,0.24)`, success
+`rgba(56,193,139,0.24)`, warning `rgba(234,179,84,0.22)`, freeze
+`rgba(132,153,179,0.20)`, alert `rgba(229,122,109,0.22)`, and recall
+`rgba(167,139,250,0.24)`. The canvas has a subtle top radial tint that fades
+into `#0F141A`, with a fixed matte micro-noise overlay at `opacity: 0.02`.
 
 ### Light Theme
 | Token | Value | Usage |
 | :--- | :--- | :--- |
-| `--bg-canvas` | `#F7F8F6` | App background |
-| `--bg-surface` | `#FFFFFF` | Cards, panels, nav rail, inputs |
-| `--bg-elevated` | `#EFF1EC` | Hover rows, active drawer |
-| `--border` | `#DFE3DC` | All hairline `1px` borders |
-| `--border-strong` | `#C5CBC0` | Focus/active borders |
-| `--text-primary` | `#121512` | Primary text |
-| `--text-muted` | `#5A625B` | Secondary text |
-| `--text-subtle` | `#919992` | Disabled/unlogged |
-| `--accent` | `#1B4332` | **Used sparingly**: active nav mark, primary CTA (`#FFFFFF` text), `done` tick, heatmap level 4 |
-| `--accent-muted` | `rgba(27, 67, 50, 0.10)` | Flat active tint |
-| `--status-frozen` | `#3B6E8F` | Frozen cell/tag |
-| `--status-missed` | `#B33A3A` | Explicit missed / `missedYesterday` warning / error |
-
-Heatmap Intensity Buckets (Light):
-- `0`: `#ECEFE9`
-- `1`: `#C9DACF`
-- `2`: `#88B098`
-- `3`: `#437A5E`
-- `4`: `#1B4332`
+| `--bg-canvas` | `#F6F4EF` | App background |
+| `--bg-rail` | `#FFFFFF` | Navigation rail |
+| `--bg-surface` | `#FFFFFF` | Cards, panels, inputs |
+| `--bg-hover` | `#EFECE5` | Hover rows and active drawer |
+| `--border` | `#E3DFD7` | Hairline borders |
+| `--border-strong` | `#CFC8BC` | Focus/active borders |
+| `--text-primary` | `#1C232B` | Primary text |
+| `--text-secondary` | `#54606E` | Secondary text |
+| `--text-muted` | `#7C8794` | Disabled/unlogged indicators |
+| `--color-focus` | `#2563EB` | Attention and focus rings |
+| `--color-success` | `#16A34A` | Completed actions and positive progress |
+| `--color-warning` | `#D97706` | Caution and approaching limits |
+| `--color-freeze` | `#64748B` | Frozen day cell/tag |
+| `--color-alert` | `#DC5A4A` | Missed actions and errors |
+| `--color-recall` | `#7C3AED` | Active recall state |
+| `--surface-highlight` | `rgba(255,255,255,0.85)` | Subtle top specular highlight |
+| `--shadow-panel` | `0 1px 2px rgba(28,35,43,0.05), 0 8px 20px -12px rgba(28,35,43,0.12)` | Panel depth |
 
 ## 3. Typography
 - **UI & Headings**: `Inter`, system-ui, sans-serif. Tight tracking (`-0.02em`) on page titles (`20px–24px`, weight `600`). Body `14px` (weight `400/500`). Section labels `11px` uppercase, `0.06em` tracking, `--text-muted`.
 - **Numbers, Dates, Metrics & Controls**: `JetBrains Mono`, monospace with `font-variant-numeric: tabular-nums;` **required** on every percentage, streak, count, date, freeze usage, stage label, `priorityScore`, and grid index.
 
-## 4. Geometry & Spacing
-- **Border Radius**: **Max `6px`** (`rounded-[6px]` on panels/cards/buttons/modals; `rounded-[4px]` on inputs/tags; `rounded-[2px]` on heatmap squares). Zero `rounded-full` pills or oversized rounded cards.
-- **Elevation**: `box-shadow: none` everywhere. Separate layers with `--border` `1px solid`.
+## 4. Geometry, Depth & Spacing
+- **Border Radius**: `rounded-lg` (`8px` max) on `Panel` / `Modal`; `rounded-md` (`6px`) on `Button` / `Input`; `rounded-[4px]` on tags/badges; `rounded-[3px]` on heat-grid tiles. Zero `rounded-full` pills or oversized rounded cards.
+- **Elevation & Specular Tokens**:
+  - `--surface-highlight` and `--shadow-panel` use the theme-specific values listed above.
+  - `--spotlight`: `rgba(255,255,255,0.045)` (dark) / `rgba(255,255,255,0.04)` (light).
+- **Atmospheric Canvas**: subtle dark top radial tint fading into `--bg-canvas` + fixed SVG micro-noise grain (`opacity: 0.02`, `pointer-events: none`).
 - **Base spacing grid**: `4px` increments (`8, 12, 16, 24, 32`).
-- **Focus rings**: `1px solid var(--accent)` with `2px` offset (`outline-offset: 2px`), keyboard accessible.
+- **Focus rings**: `1px solid var(--color-focus)` with its subtle semantic glow (`outline-offset: 2px`), keyboard accessible.
 
 ## 5. Layout Architecture (4 Views Only)
 

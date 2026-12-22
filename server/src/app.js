@@ -5,6 +5,7 @@ import { env } from './config/env.js';
 import { getDbStatus } from './config/db.js';
 import { ApiError } from './utils/ApiError.js';
 import { errorHandler } from './middlewares/errorHandler.js';
+import authRoutes from './routes/auth.routes.js';
 
 const app = express();
 
@@ -24,6 +25,8 @@ app.use(
 );
 
 app.use(express.json({ limit: '100kb' }));
+
+app.use('/api/auth', authRoutes);
 
 app.get('/api/health', (_req, res) => {
   res.status(200).json({
