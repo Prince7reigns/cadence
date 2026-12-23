@@ -29,6 +29,7 @@ Complete **one step/slice per turn**. Mark an item done only after its "Done Whe
 - **Done When**: Register, login, reload persistence, preference update, and logout work end-to-end; invalid creds return `401`; duplicate email returns `409`; `passwordHash` never leaks.
 
 ## Slice B — Habits CRUD & Today Queue
+- [x] Backend B1: Add the docs-defined `Habit` and `MonthHabitTarget` models, date/eligibility utilities, user-scoped habit CRUD/archive, and monthly target upsert using the API contract paths and shapes.
 - [ ] Backend: `Habit` + `HabitLog` models, date/IST timezone helper (never blind UTC `new Date()`), `plannedChecks` helper, live `missedYesterday` computation, `/api/habits` CRUD/archive/reorder (`order`, `isUncomfortable`, per-habit `monthlyFreezeLimit` default `2`, `0–5`), `GET /api/today`, `PUT /api/logs`, `DELETE /api/logs` with atomic **per-habit** monthly freeze limit enforcement.
 - [ ] Frontend: `Today` view with pinned `isUncomfortable` "Do First" card, `missedYesterday` warning banner, `order`-sorted queue, `Done`/`Freeze`/`Miss` toggles with optimistic UI + exact rollback on error, collapsed `Not scheduled today`, Habit create/edit/archive drawer.
 - **Done When**: All 3 schedule types work; exceeding a habit's `monthlyFreezeLimit` returns `409 FREEZE_LIMIT_EXCEEDED` and rolls back UI with inline message; late-night IST date overrides work; future dates (`> today+1`) return `400`; non-owned habit returns `404`.

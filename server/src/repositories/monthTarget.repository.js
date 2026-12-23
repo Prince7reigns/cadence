@@ -1,0 +1,24 @@
+import { MonthHabitTarget } from '../models/MonthHabitTarget.js';
+
+export function findForMonth(userId, year, month) {
+  return MonthHabitTarget.find({ userId, year, month }).select('-__v');
+}
+
+export function findForHabitMonth(userId, habitId, year, month) {
+  return MonthHabitTarget.findOne({ userId, habitId, year, month }).select('-__v');
+}
+
+export function upsertForHabitMonth(userId, habitId, year, month, targetCount) {
+  return MonthHabitTarget.findOneAndUpdate(
+    { userId, habitId, year, month },
+    {
+      $set: { targetCount },
+      $setOnInsert: { userId, habitId, year, month },
+    },
+    { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+  ).select('-__v');
+}
+
+export function deleteForHabit(userId, habitId) {
+  return MonthHabitTarget.deleteMany({ userId, habitId });
+}

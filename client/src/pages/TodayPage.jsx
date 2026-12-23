@@ -1,54 +1,73 @@
 import { useOutletContext } from 'react-router-dom';
 import { Panel } from '../components/ui/Panel';
-import { EmptyState } from '../components/ui/EmptyState';
 import { Badge } from '../components/ui/Badge';
-import { Button } from '../components/ui/Button';
+import { HabitMetaRow } from '../components/habits/HabitMetaRow';
+import { HabitCollection } from '../components/habits/HabitCollection';
 
 export function TodayPage() {
-  const { openNewHabitModal } = useOutletContext();
+  const {
+    habits,
+    loading,
+    error,
+    refresh,
+    archiveHabit,
+    openNewHabitModal,
+    openEditHabitModal,
+  } = useOutletContext();
+  const doFirstHabits = habits.filter((habit) => habit.isUncomfortable);
+  const otherHabits = habits.filter((habit) => !habit.isUncomfortable);
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px]">
       {/* Main Execution Column */}
       <div className="space-y-4 min-w-0">
-        <Panel accent="focus" interactive className="overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-2.5">
-            <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--text-muted)]">
-              Do First
-            </span>
-            <Badge variant="neutral">Pinned</Badge>
-          </div>
-          <div className="p-4">
-            <p className="text-xs text-[var(--text-secondary)]">
-              Uncomfortable habits marked <span className="mono-num">isUncomfortable</span> appear here in Slice B.
-            </p>
-          </div>
-        </Panel>
+        {doFirstHabits.length > 0 && (
+          <Panel accent="warning" className="overflow-hidden">
+            <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-2.5">
+              <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--text-muted)]">
+                Do First
+              </span>
+              <Badge variant="neutral">Pinned</Badge>
+            </div>
+            <div className="space-y-2 p-3">
+              {doFirstHabits.map((habit) => (
+                <HabitMetaRow
+                  key={habit.id}
+                  habit={habit}
+                  onEdit={openEditHabitModal}
+                  onArchive={archiveHabit}
+                />
+              ))}
+            </div>
+          </Panel>
+        )}
 
-        <section aria-label="Daily habit queue" className="space-y-2">
-          <div className="flex items-center justify-between px-0.5">
-            <h2 className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--text-muted)]">
-              Scheduled Today
-            </h2>
-            <span className="mono-num text-xs text-[var(--text-muted)]">— / —</span>
-          </div>
-
-          <EmptyState
-            title="No habits scheduled"
-            description="Daily execution rows, Done/Freeze/Miss toggles, and yesterday-missed warnings connect in Slice B."
-            action={
-              <Button variant="secondary" size="sm" onClick={openNewHabitModal}>
-                New Habit
-              </Button>
-            }
+        {(habits.length === 0 ||
+          otherHabits.length > 0 ||
+          loading ||
+          error) && (
+          <HabitCollection
+            title="Habits"
+            habits={otherHabits}
+            loading={loading}
+            error={error}
+            refresh={refresh}
+            onCreate={openNewHabitModal}
+            onEdit={openEditHabitModal}
+            onArchive={archiveHabit}
+            emptyTitle="No habits yet"
+            emptyDescription="Create a habit to add it to your list."
+            showEmptyState={habits.length === 0}
           />
-        </section>
+        )}
 
         <Panel className="px-4 py-3 flex items-center justify-between">
           <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--text-muted)]">
-            Not Scheduled Today
+            Check-ins
           </span>
-          <span className="mono-num text-xs text-[var(--text-muted)]">—</span>
+          <span className="text-xs text-[var(--text-muted)]">
+            Available in a later slice
+          </span>
         </Panel>
       </div>
 

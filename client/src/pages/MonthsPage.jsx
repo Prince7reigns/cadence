@@ -1,6 +1,6 @@
 import { Panel } from '../components/ui/Panel';
-import { EmptyState } from '../components/ui/EmptyState';
-import { Badge } from '../components/ui/Badge';
+import { useOutletContext } from 'react-router-dom';
+import { HabitCollection } from '../components/habits/HabitCollection';
 
 const KPI_CELLS = [
   { label: 'Completion', value: '—' },
@@ -10,6 +10,16 @@ const KPI_CELLS = [
 ];
 
 export function MonthsPage() {
+  const {
+    habits,
+    loading,
+    error,
+    refresh,
+    archiveHabit,
+    openNewHabitModal,
+    openEditHabitModal,
+  } = useOutletContext();
+
   return (
     <div className="space-y-5">
       {/* Unified Single-Strip 4-Cell KPI Ledger Bar */}
@@ -35,17 +45,18 @@ export function MonthsPage() {
 
       {/* Main Heat-Grid Area + Monthly Goals Side Rail */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
-        <section aria-label="Habit monthly heat-grids" className="space-y-2 min-w-0">
-          <div className="flex items-center justify-between px-0.5">
-            <h2 className="text-[11px] font-medium uppercase tracking-[0.06em] text-[var(--text-muted)]">
-              Habit Heat-Grids
-            </h2>
-            <Badge variant="neutral">Slice C</Badge>
-          </div>
-
-          <EmptyState
-            title="No monthly grids loaded"
-            description="Per-habit calendar heat-grids, monthly target overrides, and live completion percentages connect in Slice C."
+        <section aria-label="Monthly habits" className="min-w-0">
+          <HabitCollection
+            title="Habits"
+            habits={habits}
+            loading={loading}
+            error={error}
+            refresh={refresh}
+            onCreate={openNewHabitModal}
+            onEdit={openEditHabitModal}
+            onArchive={archiveHabit}
+            emptyTitle="No habits yet"
+            emptyDescription="Create a habit to add it to your list."
           />
         </section>
 

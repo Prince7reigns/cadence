@@ -20,10 +20,11 @@ import { cn } from '../../lib/utils';
 import { EASE_OUT, ROUTE_TRANSITION, SPRING_SNAPPY, TAP_BUTTON } from '../../lib/motion';
 import { useTheme } from '../../hooks/useTheme';
 import { useApiHealth } from '../../hooks/useApiHealth';
+import { useHabits } from '../../hooks/useHabits';
 import { useAuth } from '../../context/useAuth';
 import { Button } from '../ui/Button';
 import { AmbientCompanion } from '../ui/AmbientCompanion';
-import { Modal } from '../ui/Modal';
+import { HabitFormModal } from '../habits/HabitFormModal';
 
 const COMPANION_STORAGE_KEY = 'cadence_companion';
 
@@ -100,6 +101,8 @@ export function AppShell() {
   const { health, refresh: refreshHealth } = useApiHealth();
   const { user, logout } = useAuth();
   const [newHabitOpen, setNewHabitOpen] = useState(false);
+  const [editingHabit, setEditingHabit] = useState(null);
+  const [habitFormKey, setHabitFormKey] = useState(0);
   const [companionEnabled, setCompanionEnabled] = useState(readCompanionPreference);
 
   useEffect(() => {
@@ -115,6 +118,17 @@ export function AppShell() {
     navigate('/login', { replace: true });
   }
 
+  function openNewHabitModal() {
+    setEditingHabit(null);
+    setHabitFormKey((key) => key + 1);
+    setNewHabitOpen(true);
+  }
+
+  function openEditHabitModal(habit) {
+    setEditingHabit(habit);
+    setHabitFormKey((key) => key + 1);
+  }
+
   const [period, setPeriod] = useState(() => {
     const now = new Date();
     return {
@@ -123,6 +137,8 @@ export function AppShell() {
     };
   });
 
+  const habitsState = useHabits(period);
+
   const outlet = useOutlet({
     period,
     setPeriod,
@@ -130,8 +146,25 @@ export function AppShell() {
     toggleTheme,
     companionEnabled,
     toggleCompanion,
-    openNewHabitModal: () => setNewHabitOpen(true),
+    openNewHabitModal,
+    openEditHabitModal,
+    ...habitsState,
   });
+
+  async function handleHabitSubmit(payload) {
+    if (editingHabit) {
+      await habitsState.editHabit(editingHabit.id, payload);
+    } else {
+      await habitsState.addHabit(payload);
+    }
+    setEditingHabit(null);
+    setNewHabitOpen(false);
+  }
+
+  function closeHabitForm() {
+    setNewHabitOpen(false);
+    setEditingHabit(null);
+  }
 
   const showPeriodStepper = pathname === '/months' || pathname === '/year';
   const viewTitle = VIEW_TITLES[pathname] || 'Cadence';
@@ -405,7 +438,7 @@ export function AppShell() {
               variant="primary"
               size="sm"
               data-perch="focus"
-              onClick={() => setNewHabitOpen(true)}
+              onClick={openNewHabitModal}
             >
               <Plus size={14} strokeWidth={1.8} />
               <span className="hidden sm:inline">New Habit</span>
@@ -468,22 +501,13 @@ export function AppShell() {
         })}
       </nav>
 
-      {/* Placeholder Modal for + New Habit */}
-      <Modal
-        open={newHabitOpen}
-        onClose={() => setNewHabitOpen(false)}
-        title="New Habit"
-        description="Step 3 shell preview"
-        footer={
-          <Button variant="secondary" size="sm" onClick={() => setNewHabitOpen(false)}>
-            Close
-          </Button>
-        }
-      >
-        <p className="text-sm text-[var(--text-secondary)]">
-          Habit creation wires in Slice B.
-        </p>
-      </Modal>
+      <HabitFormModal
+        key={habitFormKey}
+        open={newHabitOpen || Boolean(editingHabit)}
+        habit={editingHabit}
+        onClose={closeHabitForm}
+        onSubmit={handleHabitSubmit}
+      />
     </div>
   );
 }
