@@ -8,6 +8,9 @@ import { errorHandler } from './middlewares/errorHandler.js';
 import authRoutes from './routes/auth.routes.js';
 import habitRoutes from './routes/habit.routes.js';
 import monthTargetRoutes from './routes/monthTarget.routes.js';
+import logRoutes from './routes/log.routes.js';
+import todayRoutes from './routes/today.routes.js';
+import urgeRoutes from './routes/urge.routes.js';
 
 const app = express();
 
@@ -31,6 +34,9 @@ app.use(express.json({ limit: '100kb' }));
 app.use('/api/auth', authRoutes);
 app.use('/api/habits', habitRoutes);
 app.use('/api/months', monthTargetRoutes);
+app.use('/api/logs', logRoutes);
+app.use('/api/today', todayRoutes);
+app.use('/api/urges', urgeRoutes);
 
 app.get('/api/health', (_req, res) => {
   res.status(200).json({

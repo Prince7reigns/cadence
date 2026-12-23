@@ -78,3 +78,25 @@ export function resolveLocalDate(providedDate, timeZone = 'Asia/Kolkata') {
   const dateParts = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
   return `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
 }
+
+export function addCalendarDays(date, amount) {
+  if (!isValidCalendarDate(date) || !Number.isInteger(amount)) {
+    throw new RangeError('date must be valid and amount must be an integer');
+  }
+  const [year, month, day] = date.split('-').map(Number);
+  const result = new Date(Date.UTC(year, month - 1, day + amount));
+  return [
+    String(result.getUTCFullYear()).padStart(4, '0'),
+    String(result.getUTCMonth() + 1).padStart(2, '0'),
+    String(result.getUTCDate()).padStart(2, '0'),
+  ].join('-');
+}
+
+export function getWeekStartDate(date) {
+  if (!isValidCalendarDate(date)) {
+    throw new RangeError('date must be a valid YYYY-MM-DD calendar date');
+  }
+  const [year, month, day] = date.split('-').map(Number);
+  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+  return addCalendarDays(date, -weekday);
+}

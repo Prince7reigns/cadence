@@ -4,6 +4,7 @@ import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 import { Panel } from '../ui/Panel';
+import { cn } from '../../lib/utils';
 
 const CATEGORY_LABELS = {
   health: 'Health',
@@ -23,7 +24,13 @@ function getFrequencyLabel(habit) {
   return (habit.scheduledDays || []).map((day) => days[day]).join(', ');
 }
 
-export function HabitMetaRow({ habit, onEdit, onArchive }) {
+export function HabitMetaRow({
+  habit,
+  onEdit,
+  onArchive,
+  children,
+  className,
+}) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
@@ -45,7 +52,10 @@ export function HabitMetaRow({ habit, onEdit, onArchive }) {
     <>
       <Panel
         accent={habit.isUncomfortable ? 'warning' : 'focus'}
-        className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between"
+        className={cn(
+          'flex flex-wrap flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between',
+          className
+        )}
       >
         <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -95,6 +105,11 @@ export function HabitMetaRow({ habit, onEdit, onArchive }) {
             Archive
           </Button>
         </div>
+        {children && (
+          <div className="w-full basis-full border-t border-[var(--border)] pt-3">
+            {children}
+          </div>
+        )}
         {error && (
           <p className="basis-full text-xs text-[var(--status-missed)]" role="alert">
             {error}

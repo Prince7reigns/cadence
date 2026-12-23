@@ -12,6 +12,7 @@ export function Modal({
   children,
   footer,
   className,
+  bodyClassName,
 }) {
   useEffect(() => {
     if (!open) return;
@@ -56,7 +57,7 @@ export function Modal({
               className
             )}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] px-5 py-4">
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[var(--border)] px-5 py-4">
               <div className="min-w-0">
                 {title && (
                   <h2
@@ -82,9 +83,9 @@ export function Modal({
                 <X size={15} strokeWidth={1.5} />
               </motion.button>
             </div>
-            <div className="px-5 py-4">{children}</div>
+            <div className={cn('px-5 py-4', bodyClassName)}>{children}</div>
             {footer && (
-              <div className="flex items-center justify-end gap-2 border-t border-[var(--border)] px-5 py-3">
+              <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[var(--border)] px-5 py-3">
                 {footer}
               </div>
             )}

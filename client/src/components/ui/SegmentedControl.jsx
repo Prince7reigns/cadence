@@ -5,6 +5,7 @@ import { SPRING_SNAPPY, TAP_BUTTON } from '../../lib/motion';
 
 const PERCH_BY_OPTION = {
   full: 'success',
+  done: 'success',
   minimum: 'warning',
   min: 'warning',
   freeze: 'freeze',
@@ -20,6 +21,7 @@ export function SegmentedControl({
   layoutId,
   className,
   ariaLabel,
+  disabled = false,
 }) {
   const autoId = useId();
   const capsuleId = layoutId || `segmented-${autoId}`;
@@ -43,7 +45,8 @@ export function SegmentedControl({
           <motion.button
             key={optionValue}
             type="button"
-            whileTap={TAP_BUTTON}
+            whileTap={disabled ? undefined : TAP_BUTTON}
+            disabled={disabled}
             onClick={() => onChange?.(optionValue)}
             aria-pressed={active}
             data-perch={active ? perch : undefined}
