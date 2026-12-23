@@ -134,3 +134,17 @@ export async function upsertMonthlyTarget(userId, { year, month, habitId }, targ
     targetCount: target.targetCount,
   };
 }
+
+export async function deleteMonthlyTarget(userId, { year, month, habitId }) {
+  const habit = await habitRepository.findByIdForUser(userId, habitId, {
+    includeArchived: true,
+  });
+  if (!habit) throw notFoundError();
+
+  await monthTargetRepository.deleteForHabitMonth(
+    userId,
+    habitId,
+    year,
+    month
+  );
+}

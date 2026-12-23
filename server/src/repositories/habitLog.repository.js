@@ -73,6 +73,18 @@ export function findForToday(userId, date) {
     .lean();
 }
 
+export function findForMonth(userId, habitIds, year, month) {
+  if (habitIds.length === 0) return Promise.resolve([]);
+  return HabitLog.find({
+    userId,
+    habitId: { $in: habitIds },
+    year,
+    month,
+  })
+    .select('habitId date status')
+    .lean();
+}
+
 export function findForHabitsThroughDate(userId, habitIds, date) {
   if (habitIds.length === 0) return Promise.resolve([]);
   return HabitLog.find({

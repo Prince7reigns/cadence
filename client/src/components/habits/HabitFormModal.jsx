@@ -184,8 +184,34 @@ export function HabitFormModal({
       title={editing ? 'Edit habit' : 'New habit'}
       description="Set the habit details and schedule."
       className="max-w-lg"
+      footer={
+        <>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={onClose}
+            disabled={pending}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            form="habit-form"
+            variant="primary"
+            data-perch="focus"
+            disabled={pending}
+          >
+            {pending ? 'Saving...' : editing ? 'Save changes' : 'Create habit'}
+          </Button>
+        </>
+      }
     >
-      <form className="space-y-4" onSubmit={handleSubmit} noValidate>
+      <form
+        id="habit-form"
+        className="space-y-4"
+        onSubmit={handleSubmit}
+        noValidate
+      >
         {alert && (
           <p
             className="rounded-md border border-[var(--color-alert)] bg-[var(--color-alert-wash)] px-3 py-2.5 text-xs text-[var(--text-primary)]"
@@ -265,6 +291,9 @@ export function HabitFormModal({
               </button>
             ))}
           </div>
+          <p className="text-xs text-[var(--text-muted)]">
+            Per-month target overrides are set on the Months page.
+          </p>
           {fieldErrors.frequencyType && (
             <p className="text-xs text-[var(--status-missed)]" role="alert">
               {fieldErrors.frequencyType}
@@ -391,24 +420,6 @@ export function HabitFormModal({
           </p>
         )}
 
-        <div className="flex justify-end gap-2 border-t border-[var(--border)] pt-3">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={onClose}
-            disabled={pending}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            variant="primary"
-            data-perch="focus"
-            disabled={pending}
-          >
-            {pending ? 'Saving...' : editing ? 'Save changes' : 'Create habit'}
-          </Button>
-        </div>
       </form>
     </Modal>
   );

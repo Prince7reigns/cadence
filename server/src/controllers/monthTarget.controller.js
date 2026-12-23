@@ -9,3 +9,8 @@ export const upsertMonthlyTarget = asyncHandler(async (req, res) => {
   );
   res.status(200).json({ target });
 });
+
+export const deleteMonthlyTarget = asyncHandler(async (req, res) => {
+  await habitService.deleteMonthlyTarget(req.userId, req.validated.params);
+  res.status(200).json({ cleared: true });
+});

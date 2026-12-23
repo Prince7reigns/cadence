@@ -14,6 +14,7 @@ const PERCH_BY_STATE = {
   minimum: 'warning',
   freeze: 'freeze',
   missed: 'alert',
+  off: 'focus',
 };
 
 export function HeatTile({
@@ -24,6 +25,7 @@ export function HeatTile({
   onClick,
   title,
   className,
+  children,
 }) {
   const patternId = useId();
   const sizeClass = SIZE_MAP[size] || SIZE_MAP.md;
@@ -72,8 +74,14 @@ export function HeatTile({
       transition={SPRING_SNAPPY}
       className={visualClass}
     >
+      {children && <span className="relative z-10">{children}</span>}
+
       {state === 'minimum' && (
-        <svg className="h-full w-full" aria-hidden="true" preserveAspectRatio="none">
+        <svg
+          className="absolute inset-0 h-full w-full"
+          aria-hidden="true"
+          preserveAspectRatio="none"
+        >
           <defs>
             <pattern
               id={patternId}
@@ -98,14 +106,14 @@ export function HeatTile({
 
       {state === 'freeze' && (
         <span
-          className="h-[1.5px] w-2.5 bg-[var(--color-freeze)]"
+          className="absolute bottom-1 right-1 h-1 w-1 border border-[var(--color-freeze)] bg-[var(--bg-surface)]"
           aria-hidden="true"
         />
       )}
 
       {state === 'missed' && (
         <span
-          className="h-1.5 w-1.5 rounded-[1px] bg-[var(--color-alert)]"
+          className="absolute right-1 top-1 h-1 w-1 rounded-[1px] bg-[var(--color-alert)]"
           aria-hidden="true"
         />
       )}

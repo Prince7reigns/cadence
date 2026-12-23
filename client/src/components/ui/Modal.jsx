@@ -39,7 +39,7 @@ export function Modal({
         <motion.div
           key="cadence-modal-backdrop"
           {...MODAL_BACKDROP}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[var(--overlay)] backdrop-blur-[6px]"
+          className="fixed inset-0 z-50 overflow-y-auto flex items-start sm:items-center justify-center p-4 bg-[var(--overlay)] backdrop-blur-[6px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby={title ? 'cadence-modal-title' : undefined}
@@ -53,7 +53,7 @@ export function Modal({
             key="cadence-modal-panel"
             {...MODAL_PANEL}
             className={cn(
-              'matte-panel w-full max-w-md rounded-lg border border-[var(--border-strong)] text-[var(--text-primary)]',
+              'matte-panel w-full max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden max-w-md rounded-lg border border-[var(--border-strong)] text-[var(--text-primary)]',
               className
             )}
           >
@@ -83,7 +83,14 @@ export function Modal({
                 <X size={15} strokeWidth={1.5} />
               </motion.button>
             </div>
-            <div className={cn('px-5 py-4', bodyClassName)}>{children}</div>
+            <div
+              className={cn(
+                'flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-4',
+                bodyClassName
+              )}
+            >
+              {children}
+            </div>
             {footer && (
               <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[var(--border)] px-5 py-3">
                 {footer}

@@ -19,6 +19,10 @@ export function upsertForHabitMonth(userId, habitId, year, month, targetCount) {
   ).select('-__v');
 }
 
+export function deleteForHabitMonth(userId, habitId, year, month) {
+  return MonthHabitTarget.deleteOne({ userId, habitId, year, month });
+}
+
 export function deleteForHabit(userId, habitId) {
   return MonthHabitTarget.deleteMany({ userId, habitId });
 }

@@ -82,29 +82,35 @@ export function HabitMetaRow({
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            data-perch="focus"
-            onClick={() => onEdit(habit)}
-          >
-            Edit
-          </Button>
-          <Button
-            type="button"
-            variant="danger"
-            size="sm"
-            data-perch="alert"
-            onClick={() => {
-              setError('');
-              setConfirmOpen(true);
-            }}
-          >
-            Archive
-          </Button>
-        </div>
+        {(onEdit || onArchive) && (
+          <div className="flex shrink-0 items-center gap-2">
+            {onEdit && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                data-perch="focus"
+                onClick={() => onEdit(habit)}
+              >
+                Edit
+              </Button>
+            )}
+            {onArchive && (
+              <Button
+                type="button"
+                variant="danger"
+                size="sm"
+                data-perch="alert"
+                onClick={() => {
+                  setError('');
+                  setConfirmOpen(true);
+                }}
+              >
+                Archive
+              </Button>
+            )}
+          </div>
+        )}
         {children && (
           <div className="w-full basis-full border-t border-[var(--border)] pt-3">
             {children}
