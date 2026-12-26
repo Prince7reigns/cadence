@@ -4,6 +4,12 @@ export function findForMonth(userId, year, month) {
   return MonthHabitTarget.find({ userId, year, month }).select('-__v');
 }
 
+export function findForYear(userId, year) {
+  return MonthHabitTarget.find({ userId, year })
+    .select('habitId month targetCount')
+    .lean();
+}
+
 export function findForHabitMonth(userId, habitId, year, month) {
   return MonthHabitTarget.findOne({ userId, habitId, year, month }).select('-__v');
 }

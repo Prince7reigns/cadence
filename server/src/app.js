@@ -13,6 +13,7 @@ import monthlyGoalRoutes from './routes/monthlyGoal.routes.js';
 import logRoutes from './routes/log.routes.js';
 import todayRoutes from './routes/today.routes.js';
 import urgeRoutes from './routes/urge.routes.js';
+import yearRoutes from './routes/year.routes.js';
 
 const app = express();
 
@@ -41,6 +42,7 @@ app.use('/api/goals', monthlyGoalRoutes);
 app.use('/api/logs', logRoutes);
 app.use('/api/today', todayRoutes);
 app.use('/api/urges', urgeRoutes);
+app.use('/api/year', yearRoutes);
 
 app.get('/api/health', (_req, res) => {
   res.status(200).json({

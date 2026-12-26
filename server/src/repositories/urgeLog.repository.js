@@ -18,6 +18,12 @@ export function findByUserAndMonth(userId, year, month) {
     .lean();
 }
 
+export function findByUserAndYear(userId, year) {
+  return UrgeLog.find({ userId, year })
+    .select('date outcome')
+    .lean();
+}
+
 export function findByIdForUser(userId, id) {
   return UrgeLog.findOne({ userId, _id: id }).select('-__v');
 }
