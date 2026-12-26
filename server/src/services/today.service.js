@@ -2,6 +2,7 @@ import { env } from '../config/env.js';
 import { resolveLocalDate, addCalendarDays, getWeekStartDate } from '../utils/dateUtils.js';
 import * as habitRepository from '../repositories/habit.repository.js';
 import * as habitLogRepository from '../repositories/habitLog.repository.js';
+import * as revisionRepository from '../repositories/revision.repository.js';
 import * as urgeRepository from '../repositories/urgeLog.repository.js';
 
 function weekdayForDate(date) {
@@ -109,7 +110,7 @@ export async function getToday(userId, requestedDate) {
   };
   const habits = await habitRepository.findByUser(userId);
   const habitIds = habits.map((habit) => habit._id);
-  const [habitLogs, todayLogs, freezeLogs, urges] = await Promise.all([
+  const [habitLogs, todayLogs, freezeLogs, urges, dueRevisionCount] = await Promise.all([
     habitLogRepository.findForHabitsThroughDate(userId, habitIds, date),
     habitLogRepository.findForToday(userId, date),
     habitLogRepository.findFrozenForHabitsInMonth(
@@ -119,6 +120,7 @@ export async function getToday(userId, requestedDate) {
       month
     ),
     urgeRepository.findByUserAndDate(userId, date),
+    revisionRepository.countDueForUser(userId, date),
   ]);
   const historyByHabit = new Map();
   for (const log of habitLogs) {
@@ -184,7 +186,7 @@ export async function getToday(userId, requestedDate) {
 
   return {
     date,
-    dueRevisionCount: 0,
+    dueRevisionCount,
     doFirst,
     scheduled,
     unscheduled,

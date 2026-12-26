@@ -1,6 +1,8 @@
+import mongoose from 'mongoose';
 import { env } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
 import { resolveLocalDate } from '../utils/dateUtils.js';
+import { buildPaginationMeta, parsePagination } from '../utils/pagination.js';
 import * as urgeRepository from '../repositories/urgeLog.repository.js';
 
 function notFoundError() {
@@ -20,16 +22,18 @@ function toUrgeDto(urge) {
   };
 }
 
-function summarize(urges) {
+function summarizeCounts(total, outcomeGroups) {
   const summary = {
-    total: urges.length,
+    total,
     resisted: 0,
     delayed: 0,
     acted: 0,
     resistancePct: 0,
   };
-  for (const urge of urges) {
-    summary[urge.outcome] += 1;
+  for (const group of outcomeGroups) {
+    if (group?._id && Object.hasOwn(summary, group._id)) {
+      summary[group._id] = group.count;
+    }
   }
   if (summary.total > 0) {
     summary.resistancePct =
@@ -50,19 +54,33 @@ export async function createUrge(userId, urgeData) {
 }
 
 export async function listUrges(userId, query) {
-  let urges;
+  const { page, limit, skip } = parsePagination(query, {
+    defaultLimit: 10,
+    maxLimit: 50,
+  });
+
+  const userObjectId =
+    typeof userId === 'string' ? new mongoose.Types.ObjectId(userId) : userId;
+
+  let filter;
   if (query.date) {
-    urges = await urgeRepository.findByUserAndDate(userId, query.date);
+    filter = { userId: userObjectId, date: query.date };
   } else {
     const currentDate = resolveLocalDate(undefined, env.DEFAULT_TIMEZONE);
     const year = query.year ?? Number(currentDate.slice(0, 4));
     const month = query.month ?? Number(currentDate.slice(5, 7));
-    urges = await urgeRepository.findByUserAndMonth(userId, year, month);
+    filter = { userId: userObjectId, year, month };
   }
+
+  const [urges, total, outcomeGroups] = await urgeRepository.findPaginatedByFilter(
+    filter,
+    { skip, limit }
+  );
 
   return {
     urges: urges.map(toUrgeDto),
-    summary: summarize(urges),
+    summary: summarizeCounts(total, outcomeGroups),
+    pagination: buildPaginationMeta({ page, limit, total }),
   };
 }
 

@@ -11,6 +11,22 @@ export function findByUserAndDate(userId, date) {
     .lean();
 }
 
+export function findPaginatedByFilter(filter, { skip, limit }) {
+  return Promise.all([
+    UrgeLog.find(filter)
+      .select('-__v')
+      .sort({ occurredAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
+    UrgeLog.countDocuments(filter),
+    UrgeLog.aggregate([
+      { $match: filter },
+      { $group: { _id: '$outcome', count: { $sum: 1 } } },
+    ]),
+  ]);
+}
+
 export function findByUserAndMonth(userId, year, month) {
   return UrgeLog.find({ userId, year, month })
     .select('-__v')

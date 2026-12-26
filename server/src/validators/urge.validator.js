@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isValidCalendarDate } from '../utils/dateUtils.js';
+import { paginationQueryFields } from '../utils/pagination.js';
 
 const dateSchema = z
   .string()
@@ -39,6 +40,7 @@ export const listUrgesQuerySchema = z
     date: dateSchema.optional(),
     year: yearSchema.optional(),
     month: monthSchema.optional(),
+    ...paginationQueryFields({ defaultLimit: 10, maxLimit: 50 }),
   })
   .strict()
   .superRefine((query, context) => {

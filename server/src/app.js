@@ -14,15 +14,21 @@ import logRoutes from './routes/log.routes.js';
 import todayRoutes from './routes/today.routes.js';
 import urgeRoutes from './routes/urge.routes.js';
 import yearRoutes from './routes/year.routes.js';
+import revisionRoutes from './routes/revision.routes.js';
+import exportRoutes from './routes/export.routes.js';
 
 const app = express();
+
+if (env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
 
 app.use(helmet());
 
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || origin === env.CLIENT_URL) {
+      if (!origin || env.ALLOWED_ORIGINS.includes(origin)) {
         return callback(null, true);
       }
       return callback(new ApiError(403, 'FORBIDDEN', 'Origin not allowed by CORS'));
@@ -43,6 +49,8 @@ app.use('/api/logs', logRoutes);
 app.use('/api/today', todayRoutes);
 app.use('/api/urges', urgeRoutes);
 app.use('/api/year', yearRoutes);
+app.use('/api/revisions', revisionRoutes);
+app.use('/api/export', exportRoutes);
 
 app.get('/api/health', (_req, res) => {
   res.status(200).json({

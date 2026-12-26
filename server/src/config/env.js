@@ -10,12 +10,32 @@ function isValidTimeZone(tz) {
   }
 }
 
+function parseClientOrigins(raw) {
+  const origins = raw
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+  if (origins.length === 0) return null;
+  for (const origin of origins) {
+    try {
+      new URL(origin);
+    } catch {
+      return null;
+    }
+  }
+  return origins;
+}
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().min(1).max(65535).default(5000),
   MONGO_URI: z.string().trim().default(''),
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
-  CLIENT_URL: z.string().url('CLIENT_URL must be a valid URL').default('http://localhost:5173'),
+  CLIENT_URL: z
+    .string()
+    .trim()
+    .default('http://localhost:5173')
+    .refine((val) => parseClientOrigins(val) !== null, 'CLIENT_URL must contain valid URL(s)'),
   DEFAULT_TIMEZONE: z
     .string()
     .trim()
@@ -33,4 +53,9 @@ if (!parsed.success) {
   process.exit(1);
 }
 
-export const env = Object.freeze(parsed.data);
+const allowedOrigins = parseClientOrigins(parsed.data.CLIENT_URL) || ['http://localhost:5173'];
+
+export const env = Object.freeze({
+  ...parsed.data,
+  ALLOWED_ORIGINS: Object.freeze(allowedOrigins),
+});

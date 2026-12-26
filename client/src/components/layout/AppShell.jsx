@@ -22,8 +22,10 @@ import { useTheme } from '../../hooks/useTheme';
 import { useApiHealth } from '../../hooks/useApiHealth';
 import { useHabits } from '../../hooks/useHabits';
 import { useAuth } from '../../context/useAuth';
+import { downloadExport, parseExportErrorMessage } from '../../api/export.api';
 import { Button } from '../ui/Button';
 import { AmbientCompanion } from '../ui/AmbientCompanion';
+import { Modal } from '../ui/Modal';
 import { HabitFormModal } from '../habits/HabitFormModal';
 
 const COMPANION_STORAGE_KEY = 'cadence_companion';
@@ -104,6 +106,9 @@ export function AppShell() {
   const [editingHabit, setEditingHabit] = useState(null);
   const [habitFormKey, setHabitFormKey] = useState(0);
   const [companionEnabled, setCompanionEnabled] = useState(readCompanionPreference);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportingFormat, setExportingFormat] = useState(null);
+  const [exportError, setExportError] = useState(null);
 
   useEffect(() => {
     localStorage.setItem(COMPANION_STORAGE_KEY, String(companionEnabled));
@@ -164,6 +169,19 @@ export function AppShell() {
   function closeHabitForm() {
     setNewHabitOpen(false);
     setEditingHabit(null);
+  }
+
+  async function handleExport(format) {
+    setExportingFormat(format);
+    setExportError(null);
+    try {
+      await downloadExport({ format });
+      setExportOpen(false);
+    } catch (err) {
+      setExportError(await parseExportErrorMessage(err));
+    } finally {
+      setExportingFormat(null);
+    }
   }
 
   const showPeriodStepper = pathname === '/months' || pathname === '/year';
@@ -311,12 +329,16 @@ export function AppShell() {
           <div className="grid grid-cols-2 gap-1 pt-1 border-t border-[var(--border)]">
             <button
               type="button"
-              disabled
-              title="CSV/JSON export is planned in Phase 2"
-              className="flex h-8 items-center justify-center gap-1 rounded-md text-[11px] text-[var(--text-muted)] opacity-60 cursor-not-allowed"
+              disabled={Boolean(exportingFormat)}
+              onClick={() => {
+                setExportError(null);
+                setExportOpen(true);
+              }}
+              data-perch="focus"
+              className="flex h-8 items-center justify-center gap-1 rounded-md text-[11px] text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer disabled:opacity-50"
             >
               <Download size={13} strokeWidth={1.5} />
-              <span>Export</span>
+              <span>{exportingFormat ? 'Exporting...' : 'Export'}</span>
             </button>
             <button
               type="button"
@@ -434,6 +456,22 @@ export function AppShell() {
               )}
             </motion.button>
 
+            <motion.button
+              type="button"
+              whileTap={TAP_BUTTON}
+              disabled={Boolean(exportingFormat)}
+              onClick={() => {
+                setExportError(null);
+                setExportOpen(true);
+              }}
+              aria-label="Export data"
+              title="Export data"
+              data-perch="focus"
+              className="md:hidden inline-flex h-8 w-8 items-center justify-center rounded-md border border-[var(--border-strong)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] shadow-[inset_0_1px_0_0_var(--surface-highlight)] transition-colors duration-[120ms] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] cursor-pointer disabled:opacity-50"
+            >
+              <Download size={14} strokeWidth={1.5} />
+            </motion.button>
+
             <Button
               variant="primary"
               size="sm"
@@ -508,6 +546,54 @@ export function AppShell() {
         onClose={closeHabitForm}
         onSubmit={handleHabitSubmit}
       />
+
+      <Modal
+        open={exportOpen}
+        onClose={() => {
+          if (!exportingFormat) setExportOpen(false);
+        }}
+        title="Export Data"
+        description="Download all your habits, logs, targets, goals, urges, and revision topics."
+        footer={
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={Boolean(exportingFormat)}
+            onClick={() => setExportOpen(false)}
+          >
+            Close
+          </Button>
+        }
+      >
+        <div className="space-y-3">
+          {exportError && (
+            <div
+              role="alert"
+              className="rounded-md border border-[var(--color-alert)] bg-[var(--color-alert-wash)] px-3 py-2 text-xs text-[var(--color-alert)]"
+            >
+              {exportError}
+            </div>
+          )}
+          <div className="grid grid-cols-2 gap-2.5">
+            <Button
+              variant="primary"
+              size="md"
+              disabled={Boolean(exportingFormat)}
+              onClick={() => handleExport('json')}
+            >
+              {exportingFormat === 'json' ? 'Exporting...' : 'Download JSON'}
+            </Button>
+            <Button
+              variant="secondary"
+              size="md"
+              disabled={Boolean(exportingFormat)}
+              onClick={() => handleExport('csv')}
+            >
+              {exportingFormat === 'csv' ? 'Exporting...' : 'Download CSV'}
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }
